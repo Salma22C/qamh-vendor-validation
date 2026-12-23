@@ -3,4 +3,5 @@ __pycache__/
 *.py[cod]
 .venv/
 .cursor/
-.vscode/
+.pytest_cache/
+out/cache/
