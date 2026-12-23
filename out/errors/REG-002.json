@@ -1,0 +1,6 @@
+{
+  "registration_id": "REG-002",
+  "source_file": "REG-002.json",
+  "status": "error",
+  "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': \"Role 'tool' is not supported. Please use a valid role: user, model.\", 'status': 'INVALID_ARGUMENT'}}"
+}

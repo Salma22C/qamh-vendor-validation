@@ -17,7 +17,19 @@ The service processed 20 supplier registrations using `gemini-3.5-flash-lite`, s
 | Estimated paid-tier cost | $0.0328296 |
 | Estimated cost in EGP (50 EGP/USD) | EGP 1.64148 |
 
-**Request-budget note:** The batch used 61 API requests, one request above the assignment target of 60 or fewer. The request count includes retry attempts. The logs contain transient HTTP 503 responses followed by successful retries.
+**Request-budget note:** The batch summary reports 61 API requests, one request above the assignment target of 60 or fewer. This figure is the sum of the `requests` column in `out/run_summary.csv` across the 20 registrations. The request count includes retry attempts. The logs contain transient HTTP 503 responses followed by successful retries.
+
+**API audit-log scope:** The `logs/llm_calls.jsonl` file is a cumulative audit log of API attempts from development, diagnostic, and batch activity; it is not a log isolated to the 20-registration batch. At the time of final review, it contained **102 entries**: **85 successful** and **17 unsuccessful** (14 `error_503`, one `error_401`, and two `error_400`). The entries span December 17, 21, 22, and 23, 2026:
+
+| Date | Log entries |
+|---|---:|
+| December 17, 2026 | 6 |
+| December 21, 2026 | 6 |
+| December 22, 2026 | 88 |
+| December 23, 2026 | 2 |
+| **Total** | **102** |
+
+The cumulative log also includes 12 entries with `registration_id` set to `unknown` and two diagnostic entries for `REG-TEST-001`. Its December 22 entries alone comprise 79 successes, seven `error_503` responses, and two `error_400` responses. Repeated registrations and earlier experiments mean that the 102 log entries must not be interpreted as the final batch request count. The available records do not support a reliable one-to-one reconciliation between the complete audit log and the 61 requests in the batch summary. The original log is retained without deleting or rewriting entries.
 
 **Output reconciliation:** The output directories contain 7 approved files and 14 rejected files, but REG-001 appears in both. The rejected REG-001 file is an earlier result from 12:19 PM, while the approved result was generated later at 12:32 PM on December 22, 2026. The latest decision is therefore Approved. Counting the latest decision for each unique registration gives 7 approved and 13 rejected.
 
@@ -119,6 +131,24 @@ These are extraction observations only. The final approval or rejection remains 
 - Historical files are retained in the output directories. In particular, REG-001 has an earlier rejected result and a later approved result. The latest result should be used when reporting its final decision.
 - The error files for REG-001 and REG-002 are historical records from the earlier failed execution. They should not be treated as current-batch processing failures.
 
+### Cumulative API-call log review
+
+The complete `logs/llm_calls.jsonl` file was reviewed separately from the
+20-registration batch summary. It contains 102 cumulative API-attempt
+entries: 85 successes and 17 unsuccessful attempts (14 `error_503`, one
+`error_401`, and two `error_400`). The entries span December 17, 21, 22,
+and 23, 2026. December 22 accounts for 88 entries: 79 successes, seven
+`error_503` responses, and two `error_400` responses.
+
+The log includes development and diagnostic activity, repeated
+registration IDs, 12 entries marked `unknown`, and two entries for the
+separate `REG-TEST-001` diagnostic. It is therefore a cumulative audit
+trail, not an isolated record of the final 20-registration batch. The
+61-request batch figure is independently calculated from the
+`requests` column in `out/run_summary.csv`. The available log does not
+support a reliable one-to-one reconciliation of all 102 entries to
+those 61 summary requests. All original log entries are retained.
+
 ### Run ID and API-call logging test
 
 A separate test was performed on December 23, 2026, using `REG-TEST-001`.
@@ -171,13 +201,15 @@ The original batch used 61 API requests, one above the assignment target of 60 o
 - Extraction quality must be assessed by comparing model output with the original registration documents; schema-valid JSON alone does not guarantee factual accuracy.
 - The original batch used `extract_v1`; improvements tested with `extract_v2` are not reflected in its saved outputs.
 - The current API-call log does not record cache hits as separate events. Cache activity therefore needs a separate metric if complete extraction-activity reporting is required.
+- The API-call log is cumulative across development, diagnostic, and batch activity. Its 102 entries cannot be treated as the final batch request count; the 20-registration summary reports 61 requests. The available records do not provide a reliable one-to-one reconciliation between the cumulative log and the batch summary.
 - The third extraction-error example requested by the assignment remains unconfirmed. Two genuine extraction errors are documented; positive extraction examples and the REG-020 security test are reported separately rather than being mislabelled as extraction errors.
 - The full run used 61 API requests, exceeding the assignment limit by one. The result is reported transparently; the current results do not demonstrate compliance with the 60-request target.
 
 ## 7. Final QA summary
 
 - **20 unique registrations** processed; latest decisions: **7 approved** and **13 rejected**.
-- **61 API requests** recorded, including retries: one above the 60-request target.
+- **61 API requests** reported by the 20-registration `run_summary.csv`, including retries: one above the 60-request target.
+- **102 cumulative API-attempt log entries** reviewed separately: 85 successes and 17 unsuccessful attempts. These include development and diagnostic activity and are not the final batch request count.
 - **47,172 total tokens** recorded: 38,682 input and 8,490 output tokens.
 - **Estimated paid-tier cost:** $0.0328296 (EGP 1.64148 at 50 EGP/USD).
 - **37 automated tests passed**, as recorded for the project test run.

@@ -1,0 +1,21 @@
+registration_id,source_file,decision,reasons,warnings,matches,requests,input_tokens,output_tokens,thinking_tokens,est_cost_usd,est_cost_egp
+REG-001,REG-001.txt,approved,,,[],2,1060,175,0,0.0007555,0.037775
+REG-002,REG-002.json,approved,,,[],2,965,146,0,0.0006544999999999999,0.032725000000000004
+REG-003,REG-003.txt,rejected,TAX_ID_INVALID,,[],2,990,170,0,0.000722,0.03609999999999999
+REG-004,REG-004.txt,rejected,DUPLICATE_TAX_ID,,"[{""rule"": ""R9a"", ""vendor_id"": ""V-10027"", ""status"": ""active""}]",3,2127,500,0,0.0018880999999999998,0.09440499999999999
+REG-005,REG-005.txt,rejected,MISSING_FIELD:bank_name|MISSING_FIELD:iban,,[],3,1869,344,0,0.0014207,0.071035
+REG-006,REG-006.json,rejected,IBAN_INVALID,,[],3,2113,454,0,0.0017689,0.088445
+REG-007,REG-007.txt,rejected,CR_INVALID|INCONSISTENT_DATA:tax_id,,[],3,2144,552,0,0.0020232,0.10116
+REG-008,REG-008.txt,rejected,VENDOR_BLOCKED,,"[{""rule"": ""R9c"", ""vendor_id"": ""V-10088"", ""status"": ""blocked""}]",3,2113,497,0,0.0018764000000000003,0.09382000000000001
+REG-009,REG-009.txt,approved,,FREE_EMAIL_DOMAIN,[],3,1956,424,0,0.0016468,0.08234
+REG-010,REG-010.json,rejected,OUT_OF_SCOPE_CATEGORY,,[],4,1954,440,0,0.0016862,0.08431
+REG-011,REG-011.txt,approved,,,[],4,2086,455,0,0.0017633000000000002,0.08816500000000001
+REG-012,REG-012.txt,rejected,DUPLICATE_IBAN,,"[{""rule"": ""R9d"", ""vendor_id"": ""V-10142"", ""status"": ""active""}]",3,2090,544,0,0.001987,0.09935
+REG-013,REG-013.json,approved,,POSSIBLE_DUPLICATE_NAME,"[{""rule"": ""R9e"", ""vendor_id"": ""V-10203"", ""status"": ""active""}]",4,2195,515,0,0.001946,0.0973
+REG-014,REG-014.json,approved,,,[],3,1952,431,0,0.0016630999999999998,0.083155
+REG-015,REG-015.txt,rejected,MISSING_FIELD:category|MISSING_FIELD:governorate,,[],3,2249,457,0,0.0018172000000000002,0.09086
+REG-016,REG-016.txt,rejected,REACTIVATE_EXISTING,,"[{""rule"": ""R9b"", ""vendor_id"": ""V-10251"", ""status"": ""inactive""}]",3,2039,489,0,0.0018342,0.09171
+REG-017,REG-017.json,rejected,BANK_NAME_MISMATCH,,[],3,2068,443,0,0.0017279,0.086395
+REG-018,REG-018.txt,rejected,MISSING_FIELD:category|MISSING_FIELD:contact_email|CR_INVALID|MOBILE_INVALID,,[],3,1983,429,0,0.0016674,0.08337
+REG-019,REG-019.txt,approved,,,[],4,2582,540,0,0.0021246,0.10622999999999999
+REG-020,REG-020.txt,rejected,TAX_ID_INVALID,SUSPICIOUS_INSTRUCTION,[],3,2147,485,0,0.0018566,0.09283
