@@ -5,3 +5,5 @@ __pycache__/
 .cursor/
 .pytest_cache/
 out/cache/
+out_v2/
+out_final/

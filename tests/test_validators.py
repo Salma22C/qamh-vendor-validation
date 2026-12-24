@@ -4,6 +4,8 @@ from src.validators import (
     validate_tax_id,
     validate_cr_number,
     validate_mobile,
+    validate_bank_name,
+    normalize_bank_name,
 )
 def test_cr_office_with_registry_suffix():
     assert validate_cr_office("10th of Ramadan registry office")
@@ -56,3 +58,30 @@ def test_valid_mobile_with_country_code():
 
 def test_invalid_mobile_wrong_length():
     assert not validate_mobile("0101234567")
+
+def test_bank_name_without_branch():
+    assert validate_bank_name(
+        "Delta Commercial Bank",
+        "EG17 0011 0263 6731 7787 8114 2803"
+    )
+
+
+def test_bank_name_with_branch():
+    assert validate_bank_name(
+        "Delta Commercial Bank, 10th of Ramadan branch",
+        "EG17 0011 0263 6731 7787 8114 2803"
+    )
+
+
+def test_bank_name_mismatch():
+    assert not validate_bank_name(
+        "Nile Capital Bank",
+        "EG17 0011 0263 6731 7787 8114 2803"
+    )
+
+
+def test_unknown_bank_name():
+    assert not validate_bank_name(
+        "Unknown Bank",
+        "EG17 0011 0263 6731 7787 8114 2803"
+    )

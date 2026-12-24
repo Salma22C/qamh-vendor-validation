@@ -23,7 +23,7 @@ from src.llm_client import (
 # Project paths
 PROJECT_ROOT = Path(__file__).resolve().parent
 REGISTRATIONS_DIR = PROJECT_ROOT / "data" / "registrations"
-OUTPUT_DIR = PROJECT_ROOT / "out"
+OUTPUT_DIR = PROJECT_ROOT / "out_final"
 
 
 # Files are processed in filename order, as required by R10.
@@ -227,7 +227,7 @@ def main():
     print("\nProcessing finished.")
     print(f"Successfully processed: {len(summary_rows)}")
     print(f"Errors: {errors_this_run}")
-
+    print(f"Total API attempts: {get_api_request_count()}")
 
 if __name__ == "__main__":
     main()

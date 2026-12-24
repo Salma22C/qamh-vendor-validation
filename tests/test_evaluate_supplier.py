@@ -45,3 +45,33 @@ def test_supplier_with_suspicious_instruction_is_rejected_only_if_other_rejectio
     assert "TAX_ID_INVALID" in result["reasons"]
     assert "SUSPICIOUS_INSTRUCTION" in result["warnings"]
 
+def test_supplier_with_unresolved_tax_id_conflict_is_rejected():
+    supplier = SupplierExtraction(
+        legal_name="Fayoum Dairy Ingredients",
+        tax_id="526381904",
+        cr_number="40762",
+        cr_office="Fayoum",
+        category="raw_materials",
+        city="Kom Oshim",
+        governorate="Fayoum",
+        contact_name="Dina Osman",
+        contact_mobile="01502289416",
+        contact_email="dina.osman@fayoumdairy.com",
+        bank_name="Suez Union Bank",
+        iban="EG050042198742296751902079162",
+        conflicts=[
+            {
+                "field": "tax_id",
+                "values": ["526-381-904", "526-318-904"]
+            }
+        ]
+    )
+
+    result = evaluate_supplier(
+        supplier=supplier,
+        vendor_matches=[],
+        approved_registrations={}
+    )
+
+    assert result["decision"] == "rejected"
+    assert "INCONSISTENT_DATA:tax_id" in result["reasons"]

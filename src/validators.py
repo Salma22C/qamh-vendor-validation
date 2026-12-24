@@ -214,7 +214,18 @@ def extract_bank_code(iban: str) -> str:
     """Extract the bank code from a normalized Egyptian IBAN."""
 
     return iban[4:8]
+def normalize_bank_name(bank_name: str) -> str:
+    """Normalize a bank name by removing a trailing branch description."""
 
+    normalized_name = bank_name.strip().lower()
+
+    if "," in normalized_name:
+        bank_name_part, suffix = normalized_name.rsplit(",", 1)
+
+        if suffix.strip().endswith(" branch"):
+            normalized_name = bank_name_part.strip()
+
+    return normalized_name
 def validate_bank_name(bank_name: str, iban: str) -> bool:
     """Check whether the bank name matches the IBAN bank code."""
 
@@ -227,7 +238,7 @@ def validate_bank_name(bank_name: str, iban: str) -> bool:
     if expected_bank_name is None:
         return False
 
-    return bank_name.strip().lower() == expected_bank_name.lower()
+    return normalize_bank_name(bank_name) == normalize_bank_name(expected_bank_name)
 def validate_mobile(mobile: str) -> bool:
     """Validate an Egyptian mobile number."""
 

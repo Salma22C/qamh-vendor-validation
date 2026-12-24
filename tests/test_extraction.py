@@ -3,7 +3,7 @@ from src.extractor import load_extraction_prompt, PROMPT_VERSION, PROMPT_PATH
 
 
 def test_prompt_version_is_v2():
-    assert PROMPT_VERSION == "extract_v2"
+    assert PROMPT_VERSION == "extract_v2_rev2"
 
 
 def test_extraction_prompt_file_exists():

@@ -17,7 +17,7 @@ PROMPT_PATH = (
     / "extract_v2.txt"
 )
 
-PROMPT_VERSION = "extract_v2"
+PROMPT_VERSION = "extract_v2_rev2"
 
 
 def load_extraction_prompt():
