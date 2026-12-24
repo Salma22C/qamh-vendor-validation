@@ -392,11 +392,13 @@ def lookup_vendor_with_gemini(
                 )
             )
 
-            contents.append(
+        contents.append(
             types.Content(
                 role="user",
                 parts=function_response_parts
             )
+
+            
         )
         
 
