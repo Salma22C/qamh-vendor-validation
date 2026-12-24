@@ -11,6 +11,7 @@ from src.decide import (
     evaluate_supplier,
     build_output_record,
     save_output_record,
+    record_approved_registration,
 )
 from src.llm_client import (
     MODEL,
@@ -163,7 +164,11 @@ def main():
 
             # Only approved registrations enter the batch tracker.
             if decision_result["decision"] == "approved":
-                approved_registrations[supplier.tax_id] = registration_id
+                record_approved_registration(
+                    supplier.tax_id,
+                    registration_id,
+                    approved_registrations,
+                )
 
             # 6. Aggregate usage from extraction and tool calls.
             input_tokens = (
