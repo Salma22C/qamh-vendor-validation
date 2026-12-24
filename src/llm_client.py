@@ -298,8 +298,16 @@ def lookup_vendor_with_gemini(
     Supplier information:
     {supplier.model_dump_json(indent=2)}
 
-    Use the lookup_vendor tool to check whether this supplier
-    already exists in the vendor master.
+    Use the lookup_vendor tool exactly once to check whether
+    this supplier already exists in the vendor master.
+
+    Include all three identifiers in the same call:
+    - tax_id
+    - iban
+    - name
+
+    Do not make separate calls for individual identifiers.
+    Do not repeat the lookup unless the tool call fails.
 
     Do not make the final approval or rejection decision.
     """
