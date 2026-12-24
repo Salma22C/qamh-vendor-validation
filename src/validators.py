@@ -133,16 +133,14 @@ def validate_cr_office(cr_office: str) -> bool:
     normalized_office = cr_office.strip().lower()
 
     # Remove descriptive suffixes without changing the office name.
-    normalized_office = normalized_office.replace(
-        " registry office", ""
-    ).strip()
+    for suffix in (" registry office", " office"):
+        if normalized_office.endswith(suffix):
+            normalized_office = normalized_office[:-len(suffix)].strip()
+            break
 
     allowed_offices = {
         office.lower() for office in ALLOWED_CR_OFFICES
     }
-
-    return normalized_office in allowed_offices
-
 
     return normalized_office in allowed_offices
 def normalize_iban(iban: str) -> str:
