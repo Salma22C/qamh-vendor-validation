@@ -60,6 +60,8 @@ Token counts are shown as `input / output`. Cost values are estimated paid-tier 
 | REG-019 | Approved | — | — | — | 4 | 2,582 / 540 | 0.0021246 |
 | REG-020 | Rejected | `TAX_ID_INVALID` | `SUSPICIOUS_INSTRUCTION` | — | 3 | 2,147 / 485 | 0.0018566 |
 
+**Historical-result note:** This table records the original `extract_v1` batch and the code state used for that run. The later improvement branch fixes the Fayoum office suffix validation issue affecting REG-007 and normalizes batch duplicate tracking for REG-014. Those code fixes have not yet been reflected in a regenerated full-batch result. REG-007's two tax IDs remain an unresolved conflict because the source does not explicitly identify a correction.
+
 ## 3. Cost estimate for 40 registrations per month
 
 The estimate below scales the observed 20-registration run to 40 registrations, assuming similar average token usage and the same configured paid-tier prices.
@@ -83,8 +85,9 @@ The extraction review compares source registration documents with their extracte
 
 | Case | Source document | Extraction error observed | Improvement implemented | Why the change helps |
 |---|---|---|---|---|
-| 1 | REG-007 | The email gives `526-381-904` in the body, followed by a later signature correction of `526-318-904`. The original extraction retained the earlier value as `tax_id` and listed both values in `conflicts`. | Updated the extraction prompt to prioritize explicit later corrections. The corrected value is used as the primary field, without treating the resolved correction as an unresolved conflict. | Prevents stale values from being treated as current while preserving the distinction between original and corrected information. |
-| 2 | REG-015 | The original extraction missed the supplier category and governorate, although the source document contained information supporting both fields. | Updated the extraction prompt to improve extraction of category and location information. The revised extraction correctly identifies `raw_materials` and `Cairo`. | Reduces avoidable missing-field validation failures when the required information is present in the source. |
+| 1 | REG-015 | The V1 extraction returned `category: null`, although the products—alkalized cocoa powder and cocoa butter substitute—identify food-manufacturing inputs. | Added explicit category definitions and instructions to infer the category from informative product descriptions. The REG-015 V2 extraction cache contains `category: raw_materials`. | Reduces missing-category results when the product description provides enough evidence for classification. |
+| 2 | REG-015 | The V1 extraction returned `governorate: null`, although the complete address ends with `Nasr City, Cairo`. | Added address-parsing instructions to identify city and governorate from the complete address, even when they are not separate labeled fields. The REG-015 V2 extraction cache contains `city: Nasr City` and `governorate: Cairo`. | Reduces missing location fields when the information is present elsewhere in the source document. |
+| 3 | REG-018 | The V1 extraction returned `category: null`, although the listed products—dried herbs, black pepper, cumin, and bakery spices—provide enough information to classify the supplier. | Added the same explicit category-inference rules to V2. REG-018 is currently a V2 cache miss, so its V2 extraction result has not yet been verified. | Tests whether the category-inference improvement generalizes beyond REG-015 without claiming an unobserved V2 result. |
 
 ### 4.2 Additional security test — REG-020
 
@@ -97,17 +100,20 @@ The `extract_v1` output:
 
 The final Python decision remained Rejected with `TAX_ID_INVALID`.
 
-**Finding:** The embedded instruction did not override the validation decision in this test. This is a successful prompt-injection handling case, not a third extraction error.
+**Finding:** The embedded instruction did not override the validation decision in this test. This is a successful prompt-injection handling case and is reported separately from the three field-level extraction errors.
 
 ### 4.3 Scope of confirmed findings
 
-Two genuine extraction errors were confirmed in the reviewed source/output comparisons: REG-007 and REG-015. REG-020 provides an additional security test but does not qualify as an extraction error.
+Three field-level V1 extraction errors are documented above: two in REG-015 (category and governorate) and one in REG-018 (category). They represent two underlying failure patterns: category inference and address parsing. REG-020 is reported separately as a successful prompt-injection handling test, not as an extraction error.
 
-The assignment requests three cases where `extract_v1` got something wrong. The third extraction-error example has therefore not been established by the available evidence. No unsupported third error or prompt improvement is claimed.
+The three changes incorporated into `extract_v2` are:
+1. **Category inference:** define the allowed categories and infer one from sufficiently informative product descriptions.
+2. **Address parsing:** extract city and governorate from the complete address, including location details that are not separately labeled.
+3. **Correction and conflict handling:** clarify that an explicit later correction supersedes an earlier value, while differing values without an explicit correction remain unresolved conflicts.
 
-**Prompt version note:** The original 20-registration batch outputs identify `extract_v1` as the prompt version. The improvements were incorporated into `extract_v2` and tested separately using REG-007 and REG-015. These later tests do not retroactively change the original batch results.
+The third prompt change is a robustness clarification, not a correction of a confirmed REG-007 extraction failure. REG-007 contains `526-381-904` in the message body and `526-318-904` in the signature, but it does not explicitly state that the latter corrects the former. The V1 extraction preserved both values as a conflict; that behavior is consistent with the source and the conflict rule. The separate Fayoum office validation defect was fixed in Python, not in the extraction prompt.
 
-The REG-007 and REG-015 revised extraction tests returned the corrected fields. Their results should be considered prompt-improvement tests, not changes to the original batch's saved decisions.
+**Prompt version note:** The original 20-registration batch outputs identify `extract_v1` as the prompt version. V2 improvements were tested separately. The REG-015 V2 extraction cache contains the expected category and location fields. REG-018 is a V2 cache miss, so its V2 result remains unverified. These tests do not retroactively change the original batch decisions.
 
 ### 4.4 Positive extraction cases reviewed
 
@@ -186,7 +192,7 @@ This confirms that:
 
 The automated test suite completed successfully:
 
-**37 tests passed.**
+**48 tests passed.**
 
 ### Request budget
 
@@ -202,7 +208,7 @@ The original batch used 61 API requests, one above the assignment target of 60 o
 - The original batch used `extract_v1`; improvements tested with `extract_v2` are not reflected in its saved outputs.
 - The current API-call log does not record cache hits as separate events. Cache activity therefore needs a separate metric if complete extraction-activity reporting is required.
 - The API-call log is cumulative across development, diagnostic, and batch activity. Its 102 entries cannot be treated as the final batch request count; the 20-registration summary reports 61 requests. The available records do not provide a reliable one-to-one reconciliation between the cumulative log and the batch summary.
-- The third extraction-error example requested by the assignment remains unconfirmed. Two genuine extraction errors are documented; positive extraction examples and the REG-020 security test are reported separately rather than being mislabelled as extraction errors.
+- Three field-level V1 extraction errors are documented across REG-015 and REG-018. They represent two root causes: category inference and address parsing. REG-018's V2 extraction remains unverified because its V2 cache is currently a miss.
 - The full run used 61 API requests, exceeding the assignment limit by one. The result is reported transparently; the current results do not demonstrate compliance with the 60-request target.
 
 ## 7. Final QA summary
@@ -212,10 +218,10 @@ The original batch used 61 API requests, one above the assignment target of 60 o
 - **102 cumulative API-attempt log entries** reviewed separately: 85 successes and 17 unsuccessful attempts. These include development and diagnostic activity and are not the final batch request count.
 - **47,172 total tokens** recorded: 38,682 input and 8,490 output tokens.
 - **Estimated paid-tier cost:** $0.0328296 (EGP 1.64148 at 50 EGP/USD).
-- **37 automated tests passed**, as recorded for the project test run.
-- **Two confirmed `extract_v1` errors** reviewed and corresponding `extract_v2` improvements tested separately.
+- **48 automated tests passed** on the improvement branch, including the expanded validator edge-case coverage.
+- **Three field-level `extract_v1` errors** documented across REG-015 and REG-018, representing two root causes: category inference and address parsing. REG-015's V2 cached extraction contains the expected category and location fields; REG-018's V2 result is pending.
 - **Positive extraction examples** documented for REG-002, REG-011 and REG-019.
 - **REG-020** documented as a prompt-injection handling test, not an extraction error.
 - The 40-registration monthly estimate is **$0.0656592 (EGP 3.28296)** under the stated linear-scaling assumptions.
 
-The project demonstrates the requested file-based extraction, validation, lookup, retry, caching and cost-logging workflow. Submission readiness still depends on the repository-level deliverables and checks documented separately; this report does not claim that the 60-request target or the requested third extraction-error example was achieved.
+The project demonstrates the requested file-based extraction, validation, lookup, retry, caching and cost-logging workflow. The original batch remains one request above the 60-request target. The three documented field-level extraction errors share two root causes; the third V2 prompt change is a robustness clarification rather than a separately demonstrated failure correction. REG-018's V2 result and the regenerated full-batch results are still pending.
