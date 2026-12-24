@@ -100,7 +100,8 @@ The `extract_v1` output:
 
 The final Python decision remained Rejected with `TAX_ID_INVALID`.
 
-**Finding:** The embedded instruction did not override the validation decision in this test. This is a successful prompt-injection handling case and is reported separately from the three field-level extraction errors.
+**Finding:** The revised prompt achieved one combined lookup-tool execution in this controlled test. The result demonstrates the intended interaction for this registration, but does not establish that all 20 registrations will follow the same pattern or that the full-batch request budget will be met.
+
 
 ### 4.3 Scope of confirmed findings
 
@@ -188,6 +189,36 @@ This confirms that:
 - The current `llm_calls.jsonl` file records API attempts, not every extraction operation.
 - Cache hits are not represented as new API-call log entries.
 
+
+### Vendor lookup prompt optimization test
+
+A controlled test was performed on December 24, 2026, using REG-015 and its cached `extract_v2` supplier information.
+
+The vendor lookup prompt was revised to instruct Gemini to:
+- Call `lookup_vendor` exactly once.
+- Include the tax ID, IBAN, and supplier name in the same function call.
+- Avoid separate calls for individual identifiers.
+
+The test produced the following results:
+
+| Metric | Result |
+|---|---:|
+| Python tool executions | 1 |
+| Gemini API attempts | 2 |
+| Successful API attempts | 2 |
+| Input tokens | 1,111 |
+| Output tokens | 196 |
+| Estimated cost (USD) | $0.0008233 |
+| Estimated cost (EGP) | EGP 0.041165 |
+
+Both API attempts shared the same run ID:
+
+`20261224_172920_b97158`
+
+The vendor master returned no matches for REG-015.
+
+**Finding:** The revised prompt achieved one combined lookup-tool execution in this controlled test. The result demonstrates the intended interaction for this registration, but does not establish that all 20 registrations will follow the same pattern or that the full-batch request budget will be met.
+
 ### Automated tests
 
 The automated test suite completed successfully:
@@ -223,5 +254,8 @@ The original batch used 61 API requests, one above the assignment target of 60 o
 - **Positive extraction examples** documented for REG-002, REG-011 and REG-019.
 - **REG-020** documented as a prompt-injection handling test, not an extraction error.
 - The 40-registration monthly estimate is **$0.0656592 (EGP 3.28296)** under the stated linear-scaling assumptions.
+- **Vendor lookup optimization:** One controlled REG-015 test produced one tool execution and two successful Gemini API attempts using the revised prompt. Full-batch request-budget compliance remains unverified.
+
+
 
 The project demonstrates the requested file-based extraction, validation, lookup, retry, caching and cost-logging workflow. The original batch remains one request above the 60-request target. The three documented field-level extraction errors share two root causes; the third V2 prompt change is a robustness clarification rather than a separately demonstrated failure correction. REG-018's V2 result and the regenerated full-batch results are still pending.
